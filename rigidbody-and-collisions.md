@@ -6,7 +6,7 @@ Newtonian physics define 3 laws
 An object that follows these laws are here defined as rigidbodies, the structure looks like this:
 ```C
 struct rigidbody {
-  struct vector2 position, velocity, bounds;
+  struct vector2 position, lastposition, velocity, bounds;
   struct collider collider;
   float mass;
 };
@@ -15,8 +15,11 @@ position is the position of the rigidbody, velocity is the change in position pe
 
 rigidbodies have the following functions:
 ```C
-/*creates a rigidbody with value {position, (0, 0), (-1, -1), {radius}, mass}*/
+/*creates a rigidbody with a collider and a radius of (radius)*/
 struct rigidbody _rb_new(struct vector2 position, float mass, float radius);
+
+/*creates a rigidbody with an AABB collider and a size of (size.x, size.y)*/
+struct rigidbody _rb_new_aabb(struct vector2 position, float mass, struct vector2 size)
 
 /*adds a boundary to rb with value bounds*/
 int _rb_add_bounds(struct rigidbody *rb, struct vector2 bounds);
@@ -44,11 +47,19 @@ int _rb_default_stop_bound_handling(struct rigidbody *rb, enum out_of_bounds han
 ```
 I must also mention the collider struct:
 ```C
-struct collider { float radius; };
+enum collider_types {
+  RADIUS,
+  AABB
+};
+union col {
+  float radius;
+  struct vector2 size
+};
+struct collider { enum collider_types type; struct vector2 size; float radius; };
 ```
-although not very complicated yet, in future more functionality may be added.
+you shouldnt ever have to touch the collider code directly
 
-Currently only circle collisions are supported.
+Currently circle, AABB, and circle/AABB collisions are supported.
 
 
 
